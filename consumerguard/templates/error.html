@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block content %}<section class="panel empty error-page"><p class="eyebrow">Error {{ code }}</p><h1>{{ title }}</h1>
+<p>{% if code==400 %}Reload the page and submit the form again.{% elif code==413 %}Choose a document up to 5 MB.{% elif code==404 %}The page may have moved, or the record may no longer be available.{% else %}Try again shortly.{% endif %}</p>
+<a class="button primary" href="{{ url_for('main.dashboard' if current_user.is_authenticated else 'main.landing') }}">Back to {{ 'dashboard' if current_user.is_authenticated else 'home' }}</a></section>{% endblock %}

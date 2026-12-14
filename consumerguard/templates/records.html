@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% block content %}
+<header class="page-head"><div><h1>{{ title }}</h1><p>{{ description }}</p></div><div class="actions">
+{% if module=='purchases' %}<a class="button ghost" href="{{ url_for('main.export',q=request.args.get('q'),category=request.args.get('category'),sort=request.args.get('sort')) }}"><i data-lucide="download"></i> Export CSV</a>{% endif %}
+<a class="button primary" href="{{ url_for('main.edit',module=module) }}"><i data-lucide="plus"></i> {{ 'Check a website' if module=='scans' else 'Add ' ~ singular }}</a></div></header>
+{% if module=='purchases' %}
+<form class="panel filters" method="get"><label>Search<input name="q" value="{{ request.args.get('q','') }}" placeholder="Product, seller or order ID" maxlength="120"></label>
+<label>Category<select name="category"><option value="">All categories</option>{% for category in categories %}<option {% if category==request.args.get('category') %}selected{% endif %}>{{ category }}</option>{% endfor %}</select></label>
+<label>Sort<select name="sort">{% for value,label in [('newest','Newest first'),('oldest','Oldest first'),('highest','Highest amount'),('lowest','Lowest amount')] %}<option value="{{ value }}" {% if value==request.args.get('sort','newest') %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label><button class="button ghost">Apply filters</button></form>
+{% elif module=='scans' %}
+<div class="panel notice"><strong>How to use the score</strong><p>These rules assess visible URL characteristics. A low score does not guarantee safety. Verify the store’s domain independently, check recent reviews and return policies, and prefer payment methods with dispute protection.</p></div>
+{% elif module=='complaints' %}
+<div class="panel notice"><strong>Official consumer grievance resources</strong><p><a href="https://consumerhelpline.gov.in/public/">National Consumer Helpline ↗</a> · <a href="https://e-jagriti.gov.in/">e-Jagriti ↗</a></p></div>
+{% endif %}
+{% if items %}
+<div class="panel table-wrap"><table><thead><tr><th scope="col">{{ 'Website' if module=='scans' else 'Product' }}</th><th scope="col">{{ 'Seller' if module=='purchases' else 'Status' if module in ['refunds','warranties','scans'] else 'Category' }}</th><th scope="col">{{ 'Amount' if module=='purchases' else 'Expiry' if module=='warranties' else 'Expected' if module=='refunds' else 'Created' }}</th><th scope="col">Details</th></tr></thead><tbody>
+{% for item in items %}<tr>
+<td><strong>{{ item.url if module=='scans' else item.purchase.product if module in ['warranties','refunds'] else item.product }}</strong>{% if module=='purchases' %}<small>{{ item.category }} · {{ item.bought }}</small>{% endif %}</td>
+<td>{% if module=='purchases' %}{{ item.seller }}{% elif module=='complaints' %}{{ item.details.category }}{% else %}<span class="badge {{ 'urgent' if (module=='refunds' and item.overdue) or (module=='scans' and item.level=='High') or (module=='warranties' and item.status=='Expired') else '' }}">{{ item.level ~ ' · ' ~ item.score if module=='scans' else item.status }}{% if module=='refunds' and item.overdue %} · Overdue{% endif %}</span>{% endif %}</td>
+<td>{{ item.amount|rupees if module=='purchases' else item.expiry if module=='warranties' else item.expected if module=='refunds' else item.created.strftime('%d %b %Y') }}</td>
+<td><a href="{{ url_for('main.detail',module=module,item_id=item.id) }}" aria-label="View {{ item.url if module=='scans' else item.purchase.product if module in ['warranties','refunds'] else item.product }}">View <span aria-hidden="true">→</span></a></td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}
+<div class="panel empty"><span class="symbol"><i data-lucide="{{ icon }}"></i></span>
+{% if module=='purchases' and (request.args.get('q') or request.args.get('category')) %}<h2>No matching purchases</h2><p>Try another search or clear your filters.</p><a href="{{ url_for('main.listing',module=module) }}">Clear filters</a>
+{% else %}<h2>No {{ 'website assessments' if module=='scans' else module }} yet</h2><p>{{ description }}</p><a href="{{ url_for('main.edit',module=module) }}">{{ 'Check your first website' if module=='scans' else 'Add your first ' ~ singular }} →</a>{% endif %}</div>
+{% endif %}
+{% endblock %}

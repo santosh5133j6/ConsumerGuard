@@ -1,0 +1,13 @@
+{% macro token() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro input(name, label, value='', type='text', limit=120, extra='') %}
+<label>{{ label }}<input name="{{ name }}" type="{{ type }}" value="{{ request.form.get(name,value) if type != 'password' else '' }}" maxlength="{{ limit }}" required {{ extra|safe }}></label>
+{% endmacro %}
+{% macro select(name, label, options, value='') %}
+<label>{{ label }}<select name="{{ name }}" required><option value="">Select {{ label|lower }}</option>
+{% for key,text in options %}<option value="{{ key }}" {% if request.form.get(name,value)|string == key|string %}selected{% endif %}>{{ text }}</option>{% endfor %}
+</select></label>
+{% endmacro %}
+{% macro simple(name,label,options,value='') %}{{ select(name,label,zip_options(options),value) }}{% endmacro %}
+{% macro area(name,label,value='',limit=2000,rows=5) %}
+<label class="full">{{ label }}<textarea name="{{ name }}" rows="{{ rows }}" maxlength="{{ limit }}" required>{{ request.form.get(name,value) }}</textarea></label>
+{% endmacro %}

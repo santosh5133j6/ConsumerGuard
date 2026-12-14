@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-theme="{{ current_user.theme if current_user.is_authenticated else 'light' }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title or 'Shop with confidence' }} · ConsumerGuard</title>
+<link rel="icon" type="image/png" href="{{ url_for('static',filename='favicon.png') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='app.css') }}">
+<script defer src="{{ url_for('static',filename='vendor/lucide.min.js') }}"></script>
+{% if charts is defined %}<script defer src="{{ url_for('static',filename='vendor/chart.umd.min.js') }}"></script>{% endif %}
+<script defer src="{{ url_for('static',filename='app.js') }}"></script>
+</head>
+<body class="{{ 'workspace' if current_user.is_authenticated and request.endpoint != 'main.landing' else 'public' }}">
+{% macro brand() %}<a class="brand" href="{{ url_for('main.landing') }}"><span><i data-lucide="shield-check"></i></span>ConsumerGuard</a>{% endmacro %}
+<a class="skip" href="#content">Skip to content</a>
+{% if current_user.is_authenticated and request.endpoint != 'main.landing' %}
+<aside class="sidebar" id="navigation">
+{{ brand() }}
+<nav aria-label="Workspace">
+{% for label,icon,href,active in [
+('Overview','layout-dashboard',url_for('main.dashboard'),request.endpoint=='main.dashboard'),
+('Purchases','package',url_for('main.listing',module='purchases'),module=='purchases'),
+('Warranties','shield-check',url_for('main.listing',module='warranties'),module=='warranties'),
+('Refunds','rotate-ccw',url_for('main.listing',module='refunds'),module=='refunds'),
+('Website checker','scan-search',url_for('main.listing',module='scans'),module=='scans'),
+('Complaints','file-pen-line',url_for('main.listing',module='complaints'),module=='complaints'),
+('Analytics','chart-no-axes-combined',url_for('main.analytics'),request.endpoint=='main.analytics'),
+('Notifications','bell',url_for('main.notifications'),request.endpoint=='main.notifications'),
+('Settings','settings',url_for('main.settings'),request.endpoint=='main.settings')] %}
+<a href="{{ href }}" {% if active %}aria-current="page"{% endif %}><i data-lucide="{{ icon }}"></i>{{ label }}</a>
+{% endfor %}
+</nav>
+<div class="account"><span class="avatar">{{ current_user.name[:1]|upper }}</span><div><strong>{{ current_user.name }}</strong><small>Personal workspace</small></div></div>
+<form method="post" action="{{ url_for('main.sign_out') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="side-signout"><i data-lucide="log-out"></i> Sign out</button></form>
+</aside>
+<header class="workspace-top"><button type="button" id="menu" aria-controls="navigation" aria-expanded="false"><i data-lucide="menu"></i> Menu</button><span>Personal workspace</span><a class="icon-button" href="{{ url_for('main.notifications') }}" aria-label="Notifications"><i data-lucide="bell"></i></a></header>
+{% else %}
+<header class="public-top"><div class="container top-inner">{{ brand() }}<nav aria-label="Main"><a class="desktop-link" href="{{ url_for('main.landing') }}#features">Features</a><a class="desktop-link" href="{{ url_for('main.landing') }}#faq">FAQ</a>{% if current_user.is_authenticated %}<a class="button primary" href="{{ url_for('main.dashboard') }}">Dashboard</a>{% else %}<a href="{{ url_for('main.sign_in') }}">Sign in</a><a class="button primary" href="{{ url_for('main.register') }}">Get started</a>{% endif %}</nav></div></header>
+{% endif %}
+<main id="content" tabindex="-1">
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}<div class="toasts">{% for kind, message in messages %}<div class="toast {{ kind }}" role="{{ 'alert' if kind=='error' else 'status' }}">{{ message }} <button type="button" data-dismiss aria-label="Dismiss message">×</button></div>{% endfor %}</div>{% endif %}
+{% endwith %}
+{% block content %}{% endblock %}
+</main>
+<dialog id="confirm"><h2>Delete this record?</h2><p id="confirm-text"></p><form method="dialog" class="actions"><button value="cancel" autofocus>Cancel</button><button class="button danger" value="delete">Delete record</button></form></dialog>
+</body></html>

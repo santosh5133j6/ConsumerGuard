@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% from 'forms.html' import token,input,simple,area with context %}{% block content %}
+<a class="back" href="{{ url_for('main.detail',module=module,item_id=item.id) if item else url_for('main.listing',module=module) }}">← Back</a>
+<h1>{{ title }}</h1>
+{% if module in ['warranties','refunds'] and not purchases %}
+<div class="panel empty"><h2>Add a purchase first</h2><p>Each {{ 'warranty' if module=='warranties' else 'refund' }} is linked to a purchase.</p><a class="button primary" href="{{ url_for('main.edit',module='purchases') }}">Add purchase</a></div>
+{% else %}
+<form method="post" enctype="multipart/form-data" class="panel form-grid">{{ token() }}
+{% if module=='purchases' %}
+{{ input('product','Product name',item.product if item else '') }}{{ input('seller','Seller name',item.seller if item else '') }}
+{{ input('bought','Purchase date',item.bought if item else '','date') }}{{ simple('category','Category',categories,item.category if item else '') }}
+{{ input('amount','Amount (INR)',('%.2f'|format(item.amount/100)) if item else '','number',20,'min="0.01" max="100000000" step="0.01"') }}
+{{ input('order_id','Order ID',item.order_id if item else '','text',100) }}{{ simple('payment','Payment method',payments,item.payment if item else '') }}
+{% elif module in ['warranties','refunds'] %}
+<label class="full">Purchase<select name="purchase_id" required><option value="">Select purchase</option>{% for p in purchases %}<option value="{{ p.id }}" {% if request.form.get('purchase_id',item.purchase_id if item else '')|string == p.id|string %}selected{% endif %}>{{ p.product }} · {{ p.order_id }} · {{ p.amount|rupees }}</option>{% endfor %}</select></label>
+{% if module=='warranties' %}{{ input('start','Start date',item.start if item else '','date') }}{{ input('expiry','Expiry date',item.expiry if item else '','date') }}
+{% else %}{{ input('amount','Refund amount (INR)',('%.2f'|format(item.amount/100)) if item else '','number',20,'min="0.01" max="100000000" step="0.01"') }}
+{{ simple('status','Status',statuses,item.status if item else 'Pending') }}
+{{ input('requested','Request date',item.requested if item else '','date') }}{{ input('expected','Expected refund date',item.expected if item else '','date') }}
+{{ area('reason','Refund reason',item.reason if item else '') }}{% endif %}
+{% elif module=='scans' %}
+<p class="full">Enter a shopping URL. The checker applies visible URL rules without connecting to the website. Scores are a guide and cannot guarantee fraud detection.</p>
+<div class="full">{{ input('url','Shopping website URL','','text',2048,'inputmode="url" placeholder="https://example.com"') }}</div>
+{% elif item %}{{ area('letter','Complaint letter',item.letter,10000,17) }}
+{% else %}
+{{ input('customer','Customer name',current_user.name) }}{{ input('contact','Your email or mailing address',current_user.email,'text',255) }}
+{{ input('seller','Seller or company') }}{{ input('seller_contact','Seller email or mailing address','','text',255) }}
+{{ simple('category','Complaint category',complaint_types) }}{{ input('product','Product name') }}
+{{ input('order_id','Order ID','','text',100) }}{{ area('problem','What happened?','',3000) }}{{ area('resolution','Requested resolution','',1500) }}
+{% endif %}
+{% if module in ['warranties','purchases'] %}<label class="full">{{ 'Receipt' if module=='purchases' else 'Warranty document' }} <small>PDF, PNG or JPEG · up to 5 MB{% if item and item.filename %} · Current file {{ item.filename }}{% endif %}</small><input type="file" name="document" accept=".pdf,.png,.jpg,.jpeg"></label>{% endif %}
+<div class="full actions"><button class="button primary">{{ 'Check website' if module=='scans' else 'Generate letter' if module=='complaints' and not item else 'Save record' }}</button></div></form>
+{% endif %}{% endblock %}

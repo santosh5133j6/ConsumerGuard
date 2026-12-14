@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% block content %}
+<section class="hero"><div class="container hero-grid">
+<div class="hero-copy"><p class="eyebrow"><i data-lucide="shield-check"></i> Your consumer protection workspace</p>
+<h1>Shop smarter.<br><em>Stay protected.</em></h1>
+<p>Check a shopping link before you buy. Then keep receipts, warranties and refunds together so you can act when something goes wrong.</p>
+<div class="actions"><a class="button primary" href="{{ url_for('main.dashboard' if current_user.is_authenticated else 'main.register') }}">{{ 'Open workspace' if current_user.is_authenticated else 'Create a free account' }} <i data-lucide="arrow-right"></i></a><a class="button ghost" href="#how">See how it works</a></div>
+</div>
+<div class="hero-art" aria-hidden="true"><div class="orbit outer"></div><div class="orbit inner"></div><div class="shield"><i data-lucide="shield-check"></i></div><span class="float-chip chip-a"><i data-lucide="receipt-text"></i> Receipts</span><span class="float-chip chip-b"><i data-lucide="bell-ring"></i> Warranty alerts</span><span class="float-chip chip-c"><i data-lucide="scan-search"></i> Link checks</span></div>
+</div></section>
+<section class="section container" id="features"><p class="eyebrow">Before and after you buy</p><h2>Everything you need to stay on top of a purchase</h2>
+<div class="feature-grid">
+{% for icon,name,copy in [
+('scan-search','Website checker','See which visible URL characteristics deserve a closer look.'),
+('receipt-text','Purchase records','Find order details and download receipts when you need them.'),
+('shield-check','Warranty tracking','See what is covered and get an alert before coverage ends.'),
+('rotate-ccw','Refund tracking','Track expected dates and record each change in status.'),
+('file-pen-line','Complaint letters','Turn order details and a requested resolution into an editable letter.'),
+('chart-no-axes-combined','Spending analytics','Explore monthly spending and see where your money goes.')] %}
+<article class="panel feature"><span class="symbol"><i data-lucide="{{ icon }}"></i></span><h3>{{ name }}</h3><p>{{ copy }}</p></article>
+{% endfor %}</div></section>
+<section class="section band" id="how"><div class="container"><p class="eyebrow">How it works</p><h2>From checkout to follow-up</h2><div class="feature-grid">
+<article><h3>Check the link</h3><p>Review visible URL signals before sharing payment details.</p></article>
+<article><h3>Save your purchase</h3><p>Add the order, upload its receipt and set a warranty date.</p></article>
+<article><h3>Follow up on time</h3><p>Review reminders, record refund updates or draft a complaint.</p></article>
+</div></div></section>
+<section class="section container faq" id="faq"><h2>Frequently asked questions</h2>
+<details><summary>Can a low score prove that a store is safe?</summary><p>No. The checker uses rules about visible URL characteristics. Verify the seller independently before paying.</p></details>
+<details><summary>Where do refund updates come from?</summary><p>You record updates from the retailer, along with the expected refund date. ConsumerGuard shows when an open refund becomes overdue.</p></details>
+<details><summary>Can I submit a complaint here?</summary><p>You can generate and edit a letter, then copy or download it to send yourself. The complaints workspace links to official Indian grievance resources.</p></details>
+</section>
+<footer><div class="container top-inner">{{ brand() }}<a href="https://consumerhelpline.gov.in/public/">National Consumer Helpline ↗</a></div></footer>
+{% endblock %}

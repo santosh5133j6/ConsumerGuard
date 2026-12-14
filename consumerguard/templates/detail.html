@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% from 'forms.html' import token with context %}{% block content %}
+<a class="back" href="{{ url_for('main.listing',module=module) }}">← Back to {{ 'website history' if module=='scans' else module }}</a>
+<header class="page-head"><div><p class="eyebrow">{{ title }}</p><h1>{{ item.url if module=='scans' else item.purchase.product if module in ['warranties','refunds'] else item.product }}</h1></div>
+<div class="actions">{% if module!='scans' %}<a class="button ghost" href="{{ url_for('main.edit',module=module,item_id=item.id) }}"><i data-lucide="pencil"></i> Edit</a>{% endif %}
+<form method="post" action="{{ url_for('main.delete',module=module,item_id=item.id) }}" data-confirm="{{ 'This also deletes linked warranties, refunds and uploaded documents.' if module=='purchases' else 'This permanently removes the record from your workspace.' }}">{{ token() }}<button class="button danger"><i data-lucide="trash-2"></i> Delete</button></form></div></header>
+<article class="panel detail">
+{% if module=='scans' %}
+<span class="badge {{ 'urgent' if item.level=='High' }}">{{ item.level }} risk</span><h2>{{ item.score }} / 100</h2><meter min="0" max="100" value="{{ item.score }}" aria-label="Risk score"></meter>
+<h3>Risk indicators</h3>{% if item.indicators %}<ul>{% for indicator in item.indicators %}<li>{{ indicator.text }} <strong>+{{ indicator.points }}</strong></li>{% endfor %}</ul>{% else %}<p>None of the configured indicators matched.</p>{% endif %}
+<p>Scores are capped at 100. Low is 0–29, moderate is 30–59 and high is 60–100. The checker examines the URL only. Independently verify the merchant before paying.</p><p>Only the scheme, host and port are retained in your history.</p>
+{% elif module=='complaints' %}
+<div class="actions"><a class="button primary" href="{{ url_for('main.download',module=module,item_id=item.id) }}"><i data-lucide="download"></i> Download letter</a><button type="button" class="button ghost" data-copy="letter"><i data-lucide="copy"></i> Copy letter</button><span role="status" id="copy-status"></span></div><pre id="letter">{{ item.letter }}</pre>
+{% else %}
+<dl class="detail-grid">
+{% if module=='purchases' %}{% set values=[('Seller',item.seller),('Purchase date',item.bought),('Category',item.category),('Purchase amount',item.amount|rupees),('Order ID',item.order_id),('Payment method',item.payment)] %}
+{% elif module=='warranties' %}{% set values=[('Status',item.status),('Start date',item.start),('Expiry date',item.expiry),('Days remaining',[item.days,0]|max)] %}
+{% else %}{% set values=[('Status',item.status ~ (' · Overdue' if item.overdue else '')),('Amount',item.amount|rupees),('Requested',item.requested),('Expected',item.expected),('Reason',item.reason)] %}{% endif %}
+{% for key,value in values %}<div><dt>{{ key }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+<div class="actions">
+{% if item.filename %}<a class="button primary" href="{{ url_for('main.download',module=module,item_id=item.id) }}"><i data-lucide="download"></i> Download {{ 'receipt' if module=='purchases' else 'warranty document' }}</a>{% endif %}
+{% if module in ['refunds','warranties'] %}<a href="{{ url_for('main.detail',module='purchases',item_id=item.purchase_id) }}">View linked purchase →</a>{% endif %}</div>
+{% if module=='refunds' %}<h2>Status timeline</h2><ol class="timeline">{% for event in timeline %}<li><strong>{{ event.status }}</strong><small>{{ event.created.strftime('%d %b %Y at %H:%M') }} UTC</small></li>{% endfor %}</ol>{% endif %}
+{% endif %}</article>
+{% endblock %}

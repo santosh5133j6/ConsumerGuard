@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% from 'forms.html' import token,input with context %}{% block content %}
+<section class="auth-wrap"><div class="panel auth"><span class="symbol"><i data-lucide="shield-check"></i></span><h1>{{ title }}</h1>
+{% set registration = request.endpoint == 'main.register' %}
+<p>{{ 'Keep your purchases and consumer records in one place.' if registration else 'Sign in to your personal workspace.' }}</p>
+<form method="post" class="stack">{{ token() }}
+{% if registration %}{{ input('name','Full name','','text',100,'autocomplete="name"') }}{% endif %}
+{{ input('email','Email address','','email',254,'autocomplete="email"') }}
+{% if registration %}{{ input('new_password','Password (at least 12 characters)','','password',128,'autocomplete="new-password" minlength="12"') }}
+{{ input('confirm_password','Confirm password','','password',128,'autocomplete="new-password" minlength="12"') }}
+{% else %}{{ input('password','Password','','password',128,'autocomplete="current-password"') }}{% endif %}
+<button class="button primary">{{ 'Create account' if registration else 'Sign in' }}</button></form>
+<p>{% if registration %}Already registered? <a href="{{ url_for('main.sign_in') }}">Sign in</a>{% else %}New to ConsumerGuard? <a href="{{ url_for('main.register') }}">Create an account</a>{% endif %}</p></div></section>
+{% endblock %}

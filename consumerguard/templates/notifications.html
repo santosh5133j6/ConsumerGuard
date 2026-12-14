@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% from 'forms.html' import token with context %}{% block content %}
+<header class="page-head"><div><h1>Notifications</h1><p>Review upcoming warranty expirations and overdue refunds.</p></div></header>
+{% if alerts %}<div class="panel detail"><ul class="item-list">{% for alert in alerts %}<li class="alert-row"><div><span class="badge">{{ 'Read' if alert.read else 'Unread' }}</span> <a href="{{ url_for('main.detail',module=alert.module,item_id=alert.id) }}">{{ alert.title }}</a><small>{{ alert.message }} {{ alert.deadline }}</small></div>
+<form method="post">{{ token() }}<input type="hidden" name="key" value="{{ alert.key }}"><input type="hidden" name="state" value="{{ 'unread' if alert.read else 'read' }}"><button class="button ghost">Mark {{ 'unread' if alert.read else 'read' }}</button></form></li>{% endfor %}</ul></div>
+{% else %}<section class="panel empty"><span class="symbol"><i data-lucide="bell"></i></span><h2>You're all caught up</h2><p>Alerts appear when an active warranty has 30 days or less remaining or an open refund passes its expected date.</p></section>{% endif %}
+{% endblock %}

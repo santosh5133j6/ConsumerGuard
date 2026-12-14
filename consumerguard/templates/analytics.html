@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% from 'charts.html' import show %}{% block content %}
+<header class="page-head"><div><h1>Analytics</h1><p>Explore spending, refund status, warranty coverage and website assessments.</p></div></header>
+<form class="panel filters" method="get"><label>From<input type="date" name="from" value="{{ request.args.get('from','') }}"></label><label>To<input type="date" name="to" value="{{ request.args.get('to','') }}"></label><button class="button primary">Apply dates</button><a class="button ghost" href="{{ url_for('main.analytics') }}">Clear dates</a></form>
+<p class="filter-note">Dates apply to purchases, warranty starts, refund requests and saved assessments.</p>
+{{ show(charts) }}{% endblock %}

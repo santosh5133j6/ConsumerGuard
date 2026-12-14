@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% from 'forms.html' import token,input,simple with context %}{% block content %}
+<header class="page-head"><div><h1>Settings</h1><p>Manage your account details and appearance.</p></div></header>
+<div class="chart-grid"><section class="panel detail"><h2>Profile and appearance</h2><form method="post" class="stack">{{ token() }}
+{{ input('name','Full name',current_user.name,'text',100,'autocomplete="name"') }}{{ input('email','Email address',current_user.email,'email',254,'autocomplete="email"') }}
+{{ simple('theme','Appearance',['light','dark'],current_user.theme) }}<button class="button primary">Save settings</button></form></section>
+<section class="panel detail"><h2>Change password</h2><form method="post" class="stack">{{ token() }}<input type="hidden" name="action" value="password">
+{{ input('password','Current password','','password',128,'autocomplete="current-password"') }}
+{{ input('new_password','New password (at least 12 characters)','','password',128,'autocomplete="new-password" minlength="12"') }}
+{{ input('confirm_password','Confirm new password','','password',128,'autocomplete="new-password" minlength="12"') }}
+<button class="button primary">Update password</button></form></section></div>
+{% endblock %}

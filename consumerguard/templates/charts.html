@@ -1,0 +1,6 @@
+{% macro show(charts) %}<div class="chart-grid">{% for chart in charts %}
+<section class="panel chart"><h2>{{ chart[0] }}</h2>{% if chart[2] %}
+<div class="plot"><canvas role="img" aria-label="{{ chart[0] }}" data-chart="{{ chart|tojson|forceescape }}"></canvas></div>
+<details><summary>View chart data</summary><ul>{% if chart[1]=='stacked' %}{% for month in chart[2] %}{% set index=loop.index0 %}<li>{{ month }}{% for level, counts in chart[3].items() %} · {{ level }} {{ counts[index] }}{% endfor %}</li>{% endfor %}{% else %}{% for key,value in chart[2].items() %}<li>{{ key }} · {{ value }}</li>{% endfor %}{% endif %}</ul></details>
+{% else %}<div class="empty mini"><i data-lucide="chart-no-axes-combined"></i><p>No records for this chart yet.</p></div>{% endif %}</section>
+{% endfor %}</div>{% endmacro %}
