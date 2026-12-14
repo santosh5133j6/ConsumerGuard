@@ -52,6 +52,10 @@ def check_session_version():
 def landing():
     return render_template("landing.html")
 
+@main.get("/google52a54f3614b740ae.html")
+def google_verification():
+    return Response("google-site-verification: google52a54f3614b740ae.html", mimetype="text/plain")
+
 
 def email_field():
     email = field("email", 254).lower()
