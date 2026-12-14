@@ -21,6 +21,7 @@ import json
 import os
 from pathlib import Path
 from urllib.error import HTTPError
+from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from app import app
@@ -37,14 +38,22 @@ with app.test_client() as client:
 
 def api(method, suffix="", data=None):
     headers = {"Authorization": "Token " + os.environ["API_TOKEN"]}
-    if data is not None:
+    body = None
+    if data is not None and method == "POST":
+        headers["Content-Type"] = "application/x-www-form-urlencoded"
+        body = urlencode(data).encode()
+    elif data is not None:
         headers["Content-Type"] = "application/json"
-    body = json.dumps(data).encode() if data is not None else None
+        body = json.dumps(data).encode()
     try:
         with urlopen(Request(base + suffix, data=body, headers=headers, method=method), timeout=60) as response:
             return response.read()
     except HTTPError as error:
-        raise SystemExit(f"PythonAnywhere returned HTTP {error.code} for {method} {suffix or 'webapps'}") from None
+        detail = ""
+        if error.headers.get_content_type() == "application/json":
+            raw = error.read(1000).decode("utf-8", errors="replace")
+            detail = " " + raw.replace(os.environ["API_TOKEN"], "[redacted]").strip()
+        raise SystemExit(f"PythonAnywhere HTTP {error.code} for {method} {suffix or 'webapps'}.{detail}") from None
 
 
 webapp = f"{domain}/"
